@@ -7,6 +7,7 @@
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);
+    --font-display: var(--font-display);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -38,6 +39,9 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-brand-muted: var(--brand-muted);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -47,8 +51,26 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Fluid type scale — display sizes clamp between mobile and desktop. */
+@theme {
+    --text-display-xl: clamp(3rem, 2rem + 5vw, 5.5rem);
+    --text-display-xl--line-height: 1.02;
+    --text-display-xl--letter-spacing: -0.045em;
+    --text-display-lg: clamp(2.5rem, 1.8rem + 3.2vw, 4rem);
+    --text-display-lg--line-height: 1.06;
+    --text-display-lg--letter-spacing: -0.035em;
+    --text-display: clamp(2rem, 1.6rem + 1.8vw, 2.75rem);
+    --text-display--line-height: 1.1;
+    --text-display--letter-spacing: -0.03em;
+    --text-title: 1.375rem;
+    --text-title--line-height: 1.3;
+    --text-title--letter-spacing: -0.02em;
+    --text-body-lg: 1.125rem;
+    --text-body-lg--line-height: 1.7;
+}
+
 :root {
-    --background: oklch(1 0 0);
+    --background: oklch(0.99 0.002 277);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
@@ -65,7 +87,13 @@
     --destructive: oklch(0.577 0.245 27.325);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    --ring: oklch(0.54 0.19 277);
+    --brand: oklch(0.54 0.19 277);
+    --brand-foreground: oklch(0.985 0 0);
+    --brand-muted: oklch(0.54 0.19 277 / 8%);
+    --glass: color-mix(in oklch, var(--background) 72%, transparent);
+    --glass-border: color-mix(in oklch, var(--foreground) 10%, transparent);
+    --noise-opacity: 0.025;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -83,37 +111,192 @@
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
+    --background: oklch(0.13 0.005 277);
     --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
+    --card: oklch(0.165 0.005 277);
     --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
+    --popover: oklch(0.165 0.005 277);
     --popover-foreground: oklch(0.985 0 0);
     --primary: oklch(0.922 0 0);
     --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
+    --secondary: oklch(0.24 0.005 277);
     --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
+    --muted: oklch(0.24 0.005 277);
     --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
+    --accent: oklch(0.24 0.005 277);
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
+    --ring: oklch(0.75 0.13 277);
+    --brand: oklch(0.75 0.13 277);
+    --brand-foreground: oklch(0.13 0 0);
+    --brand-muted: oklch(0.75 0.13 277 / 10%);
+    --noise-opacity: 0.04;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
+    --sidebar: oklch(0.165 0.005 277);
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.488 0.243 264.376);
     --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent: oklch(0.24 0.005 277);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* ── Premium surface utilities ─────────────────────────────────────── */
+
+/* Gradient hairline border — the "top-lit edge". */
+@utility card-shine {
+    border: 1px solid transparent;
+    background:
+        linear-gradient(var(--card), var(--card)) padding-box,
+        linear-gradient(
+                to bottom,
+                color-mix(in oklch, var(--foreground) 14%, transparent),
+                color-mix(in oklch, var(--foreground) 4%, transparent) 45%
+            )
+            border-box;
+}
+
+/* Layered brand radials for hero/404 atmosphere. */
+@utility bg-aurora {
+    background-image:
+        radial-gradient(
+            60% 50% at 50% -10%,
+            color-mix(in oklch, var(--brand) 12%, transparent),
+            transparent 55%
+        ),
+        radial-gradient(
+            40% 35% at 72% 0%,
+            oklch(0.6 0.15 307 / 6%),
+            transparent 60%
+        );
+}
+
+/* 1px line grid fading out radially from the top. */
+@utility bg-grid-fade {
+    background-image:
+        linear-gradient(to right, var(--border) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent);
+}
+
+/* Subtle vertical fade on headlines. */
+@utility text-gradient-fade {
+    background-image: linear-gradient(
+        to bottom,
+        var(--foreground),
+        color-mix(in oklch, var(--foreground) 65%, transparent)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Zero-request film-grain overlay (inline SVG feTurbulence tile). */
+@utility noise {
+    position: relative;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border-radius: inherit;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: 128px 128px;
+        opacity: var(--noise-opacity);
+        mix-blend-mode: overlay;
+    }
+}
+
+/* Glass chrome — fixed elements only (header pill, palette, sheet). */
+@utility glass {
+    background-color: var(--glass);
+    border-color: var(--glass-border);
+    backdrop-filter: blur(24px);
+}
+
+/* ── Continuous CSS animations (all transform-only) ────────────────── */
+
+@keyframes orb-drift-a {
+    0%,
+    100% {
+        transform: translate(0, 0) scale(1);
+    }
+    50% {
+        transform: translate(4rem, -2rem) scale(1.1);
+    }
+}
+
+@keyframes orb-drift-b {
+    0%,
+    100% {
+        transform: translate(0, 0) scale(1.05);
+    }
+    50% {
+        transform: translate(-3rem, 2rem) scale(0.95);
+    }
+}
+
+@keyframes marquee-x {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes pulse-dot {
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+    50% {
+        transform: scale(1.9);
+        opacity: 0;
+    }
+}
+
+@utility animate-orb-a {
+    animation: orb-drift-a 24s ease-in-out infinite;
+}
+
+@utility animate-orb-b {
+    animation: orb-drift-b 28s ease-in-out infinite;
+}
+
+@utility animate-marquee {
+    animation: marquee-x var(--marquee-duration, 40s) linear infinite;
+}
+
+@utility animate-pulse-dot {
+    animation: pulse-dot 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-orb-a,
+    .animate-orb-b,
+    .animate-marquee,
+    .animate-pulse-dot {
+        animation: none !important;
+    }
+}
+
+/* Shiki dual-theme: dark mode reads the --shiki-dark vars. */
+.dark .shiki,
+.dark .shiki span {
+    color: var(--shiki-dark) !important;
+    background-color: transparent !important;
+}
+
+.shiki {
+    background-color: transparent !important;
 }
 
 @layer base {
@@ -127,6 +310,11 @@
     cursor: pointer;
     }
   html {
-    @apply font-sans;
+    @apply scroll-smooth font-sans;
     }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }
