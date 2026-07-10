@@ -4,7 +4,6 @@ import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
 import "./globals.css"
-import { MotionProvider } from "@/components/motion/motion-provider"
 import { ThemeProvider } from "@/components/theme-provider"
 import { env } from "@/config/env"
 import { siteConfig } from "@/config/site"
@@ -70,9 +69,10 @@ export default function RootLayout({
       )}
     >
       <body>
-        <ThemeProvider>
-          <MotionProvider>{children}</MotionProvider>
-        </ThemeProvider>
+        {/* MotionProvider lives in the (site) layout, NOT here: Sanity
+            Studio renders motion.* components internally, which throw
+            inside a strict LazyMotion boundary. */}
+        <ThemeProvider>{children}</ThemeProvider>
         <Analytics />
         <SpeedInsights />
       </body>

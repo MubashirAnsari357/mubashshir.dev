@@ -1,6 +1,8 @@
 "use client"
 
+import { useState } from "react"
 import NextImage from "next/image"
+import { ImageOff } from "lucide-react"
 
 import {
   Dialog,
@@ -18,13 +20,38 @@ interface ZoomableImageProps {
   sizes?: string
 }
 
-/** Click-to-zoom figure — opens a dialog with the full-size image. */
+/**
+ * Click-to-zoom figure — opens a dialog with the full-size image. If the
+ * image fails to load, renders a placeholder box (no zoom).
+ */
 export function ZoomableImage({
   image,
   caption,
   className,
   sizes,
 }: ZoomableImageProps) {
+  const [failed, setFailed] = useState(false)
+
+  if (failed) {
+    return (
+      <figure className={cn("my-8", className)}>
+        <div
+          role="img"
+          aria-label={image.alt}
+          style={{ aspectRatio: `${image.width} / ${image.height}` }}
+          className="flex w-full items-center justify-center rounded-xl bg-secondary text-muted-foreground"
+        >
+          <ImageOff aria-hidden className="size-6 opacity-40" />
+        </div>
+        {caption && (
+          <figcaption className="mt-3 text-center font-mono text-xs text-muted-foreground">
+            {caption}
+          </figcaption>
+        )}
+      </figure>
+    )
+  }
+
   return (
     <figure className={cn("my-8", className)}>
       <Dialog>
@@ -41,6 +68,7 @@ export function ZoomableImage({
             blurDataURL={image.blurDataURL}
             sizes={sizes ?? "(max-width: 768px) 100vw, 680px"}
             className="w-full"
+            onError={() => setFailed(true)}
           />
         </DialogTrigger>
         <DialogContent

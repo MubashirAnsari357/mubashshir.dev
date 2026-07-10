@@ -1,10 +1,11 @@
-import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
+import { FallbackImage } from "@/components/ds/fallback-image"
 import { Section } from "@/components/ds/section"
 import { Reveal } from "@/components/motion/reveal"
 import { getProfile } from "@/lib/content/services/profile-service"
+import { initials } from "@/lib/utils"
 
 export async function AboutPreview() {
   const profile = await getProfile()
@@ -25,11 +26,13 @@ export async function AboutPreview() {
         {profile.avatar && (
           <Reveal>
             <div className="noise relative w-44 overflow-hidden rounded-3xl card-shine md:w-56">
-              <Image
+              <FallbackImage
                 src={profile.avatar.url}
                 alt={profile.avatar.alt}
                 width={profile.avatar.width}
                 height={profile.avatar.height}
+                fallbackText={initials(profile.name)}
+                fallbackClassName="text-4xl"
                 placeholder={profile.avatar.blurDataURL ? "blur" : undefined}
                 blurDataURL={profile.avatar.blurDataURL}
                 sizes="(max-width: 768px) 176px, 224px"

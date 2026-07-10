@@ -1,14 +1,15 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import { notFound } from "next/navigation"
 
 import { Container } from "@/components/ds/container"
+import { FallbackImage } from "@/components/ds/fallback-image"
 import { BlurReveal } from "@/components/motion/blur-reveal"
 import { Reveal } from "@/components/motion/reveal"
 import { TextReveal } from "@/components/motion/text-reveal"
 import { RichText } from "@/components/rich-text/rich-text"
 import { Credentials } from "@/features/credentials/credentials"
 import { getProfile } from "@/lib/content/services/profile-service"
+import { initials } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "About",
@@ -43,11 +44,13 @@ export default async function AboutPage() {
           <Reveal className="lg:sticky lg:top-28">
             {profile.avatar && (
               <div className="noise relative overflow-hidden rounded-3xl card-shine">
-                <Image
+                <FallbackImage
                   src={profile.avatar.url}
                   alt={profile.avatar.alt}
                   width={profile.avatar.width}
                   height={profile.avatar.height}
+                  fallbackText={initials(profile.name)}
+                  fallbackClassName="text-5xl"
                   placeholder={profile.avatar.blurDataURL ? "blur" : undefined}
                   blurDataURL={profile.avatar.blurDataURL}
                   sizes="(max-width: 1024px) 100vw, 280px"

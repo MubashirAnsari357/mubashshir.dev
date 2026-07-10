@@ -1,5 +1,6 @@
-import Image from "next/image"
 import { Award, ExternalLink } from "lucide-react"
+
+import { FallbackImage } from "@/components/ds/fallback-image"
 
 import { GlowCard } from "@/components/ds/glow-card"
 import { Section } from "@/components/ds/section"
@@ -52,11 +53,13 @@ export async function Credentials() {
                 <GlowCard className="h-full">
                   <div className="relative z-10 flex gap-4 p-6">
                     {entry.logo && (
-                      <Image
+                      <FallbackImage
                         src={entry.logo.url}
                         alt=""
                         width={44}
                         height={44}
+                        fallbackText={entry.institution[0]?.toUpperCase()}
+                        fallbackClassName="text-base"
                         className="size-11 shrink-0 rounded-lg border border-border object-cover"
                       />
                     )}

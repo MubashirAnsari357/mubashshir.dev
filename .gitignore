@@ -36,5 +36,6 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# seed asset cache (per-machine upload manifest)
+# seed asset cache (per-machine upload manifest) + personal resume binary
 scripts/seed-data/.asset-manifest.json
+scripts/seed-data/resume.pdf

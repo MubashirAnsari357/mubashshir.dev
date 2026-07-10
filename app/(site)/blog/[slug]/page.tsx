@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { Container } from "@/components/ds/container"
+import { FallbackImage } from "@/components/ds/fallback-image"
 import { BlurReveal } from "@/components/motion/blur-reveal"
 import { Reveal } from "@/components/motion/reveal"
 import { ScrollProgress } from "@/components/motion/scroll-progress"
@@ -140,7 +140,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
         {post.coverImage && (
           <BlurReveal className="mt-10">
             <div className="overflow-hidden rounded-3xl card-shine">
-              <Image
+              <FallbackImage
                 src={post.coverImage.url}
                 alt={post.coverImage.alt}
                 width={post.coverImage.width}

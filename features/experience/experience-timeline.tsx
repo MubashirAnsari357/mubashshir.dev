@@ -1,5 +1,4 @@
-import Image from "next/image"
-
+import { FallbackImage } from "@/components/ds/fallback-image"
 import { Section } from "@/components/ds/section"
 import { TechChip } from "@/components/ds/tech-chip"
 import { Reveal } from "@/components/motion/reveal"
@@ -56,11 +55,13 @@ export async function ExperienceTimeline() {
                 </p>
                 <div className="mt-3 flex items-center gap-3">
                   {experience.logo && (
-                    <Image
+                    <FallbackImage
                       src={experience.logo.url}
                       alt=""
                       width={40}
                       height={40}
+                      fallbackText={experience.company[0]?.toUpperCase()}
+                      fallbackClassName="text-base"
                       className="size-10 rounded-lg border border-border object-cover grayscale transition-[filter] duration-300 hover:grayscale-0"
                     />
                   )}

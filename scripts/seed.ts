@@ -13,7 +13,7 @@ import path from "node:path"
 import { createClient } from "@sanity/client"
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib"
 
-import { buildDocuments, IMAGE_SPECS } from "./seed-data/content"
+import { buildDocuments, IMAGE_SPECS, REMOVED_IDS } from "./seed-data/content"
 import { imageUrl } from "./seed-data/helpers"
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
@@ -103,9 +103,33 @@ async function generateResumePdf(): Promise<Uint8Array> {
   return pdf.save()
 }
 
-async function uploadResume(manifest: Manifest) {
-  if (manifest["resume-pdf"]) return
-  process.stdout.write("  resume.pdf … ")
+const REAL_RESUME_PATH = path.join(
+  import.meta.dirname,
+  "seed-data",
+  "resume.pdf"
+)
+
+/**
+ * Prefers a real PDF dropped at scripts/seed-data/resume.pdf (gitignored);
+ * falls back to a generated placeholder. Returns the asset id to reference.
+ */
+async function uploadResume(manifest: Manifest): Promise<string> {
+  if (existsSync(REAL_RESUME_PATH)) {
+    if (manifest["resume-pdf-real"]) return manifest["resume-pdf-real"]
+    process.stdout.write("  resume.pdf (real) … ")
+    const bytes = await readFile(REAL_RESUME_PATH)
+    const asset = await client.assets.upload("file", bytes, {
+      filename: "mubashshir-ansari-resume.pdf",
+      contentType: "application/pdf",
+    })
+    manifest["resume-pdf-real"] = asset._id
+    await saveManifest(manifest)
+    console.log("uploaded")
+    return asset._id
+  }
+
+  if (manifest["resume-pdf"]) return manifest["resume-pdf"]
+  process.stdout.write("  resume.pdf (placeholder) … ")
   const bytes = await generateResumePdf()
   const asset = await client.assets.upload("file", Buffer.from(bytes), {
     filename: "mubashshir-ansari-resume.pdf",
@@ -114,6 +138,7 @@ async function uploadResume(manifest: Manifest) {
   manifest["resume-pdf"] = asset._id
   await saveManifest(manifest)
   console.log("uploaded")
+  return asset._id
 }
 
 async function main() {
@@ -123,14 +148,19 @@ async function main() {
 
   console.log("Uploading assets:")
   await uploadImages(manifest)
-  await uploadResume(manifest)
+  const resumeAssetId = await uploadResume(manifest)
 
-  const docs = buildDocuments(manifest, manifest["resume-pdf"])
-  console.log(`Writing ${docs.length} documents…`)
+  const docs = buildDocuments(manifest, resumeAssetId)
+  console.log(
+    `Writing ${docs.length} documents, removing ${REMOVED_IDS.length} obsolete…`
+  )
 
-  const tx = docs.reduce(
-    (acc, doc) => acc.createOrReplace(doc as { _id: string; _type: string }),
-    client.transaction()
+  const tx = REMOVED_IDS.reduce(
+    (acc, id) => acc.delete(id),
+    docs.reduce(
+      (acc, doc) => acc.createOrReplace(doc as { _id: string; _type: string }),
+      client.transaction()
+    )
   )
   await tx.commit()
 

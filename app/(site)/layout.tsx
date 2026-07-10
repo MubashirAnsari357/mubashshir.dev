@@ -3,6 +3,7 @@ import type { Person, WebSite, WithContext } from "schema-dts"
 
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
+import { MotionProvider } from "@/components/motion/motion-provider"
 import { JsonLd } from "@/components/seo/json-ld"
 import { Toaster } from "@/components/ui/sonner"
 import { CommandPalette } from "@/features/search/command-palette"
@@ -58,7 +59,7 @@ export default async function SiteLayout({
   }
 
   return (
-    <>
+    <MotionProvider>
       {personJsonLd && <JsonLd data={personJsonLd} />}
       <JsonLd data={websiteJsonLd} />
       <a
@@ -85,6 +86,6 @@ export default async function SiteLayout({
         }
       />
       <Toaster />
-    </>
+    </MotionProvider>
   )
 }

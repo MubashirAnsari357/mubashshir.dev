@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react"
 
 import { GithubIcon } from "@/components/ds/brand-icons"
+import { FallbackImage } from "@/components/ds/fallback-image"
+import { initials } from "@/lib/utils"
 
 import { Container } from "@/components/ds/container"
 import { TechChip } from "@/components/ds/tech-chip"
@@ -187,11 +188,12 @@ export default async function ProjectPage({
         {project.coverImage && (
           <BlurReveal className="mt-12">
             <div className="noise overflow-hidden rounded-3xl card-shine">
-              <Image
+              <FallbackImage
                 src={project.coverImage.url}
                 alt={project.coverImage.alt}
                 width={project.coverImage.width}
                 height={project.coverImage.height}
+                fallbackText={initials(project.title)}
                 placeholder={
                   project.coverImage.blurDataURL ? "blur" : undefined
                 }

@@ -1,6 +1,6 @@
-import Image from "next/image"
-
+import { FallbackImage } from "@/components/ds/fallback-image"
 import { Marquee } from "@/components/ds/marquee"
+import { initials } from "@/lib/utils"
 import { Section } from "@/components/ds/section"
 import { listTestimonials } from "@/lib/content/services/content-service"
 import type { Testimonial } from "@/lib/content/domain"
@@ -13,11 +13,13 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
       </blockquote>
       <figcaption className="mt-5 flex items-center gap-3">
         {testimonial.avatar && (
-          <Image
+          <FallbackImage
             src={testimonial.avatar.url}
             alt=""
             width={36}
             height={36}
+            fallbackText={initials(testimonial.authorName)}
+            fallbackClassName="text-xs"
             className="size-9 rounded-full object-cover"
           />
         )}

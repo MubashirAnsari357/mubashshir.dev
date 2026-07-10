@@ -1,6 +1,6 @@
-import Image from "next/image"
 import Link from "next/link"
 
+import { FallbackImage } from "@/components/ds/fallback-image"
 import { Badge } from "@/components/ui/badge"
 import type { PostSummary } from "@/lib/content/domain"
 
@@ -16,8 +16,8 @@ export function PostRow({ post }: { post: PostSummary }) {
   return (
     <article className="group relative flex items-start gap-6 py-6">
       {post.coverImage && (
-        <div className="relative hidden aspect-[16/9] w-40 shrink-0 overflow-hidden rounded-xl sm:block">
-          <Image
+        <div className="relative hidden aspect-video w-40 shrink-0 overflow-hidden rounded-xl sm:block">
+          <FallbackImage
             src={post.coverImage.url}
             alt={post.coverImage.alt}
             fill

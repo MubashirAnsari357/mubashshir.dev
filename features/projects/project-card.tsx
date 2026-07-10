@@ -1,11 +1,11 @@
-import Image from "next/image"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
+import { FallbackImage } from "@/components/ds/fallback-image"
 import { GlowCard } from "@/components/ds/glow-card"
 import { TechChip } from "@/components/ds/tech-chip"
 import type { ProjectSummary } from "@/lib/content/domain"
-import { cn } from "@/lib/utils"
+import { cn, initials } from "@/lib/utils"
 
 interface ProjectCardProps {
   project: ProjectSummary
@@ -26,11 +26,12 @@ export function ProjectCard({
     <GlowCard className={cn("h-full", className)}>
       <article className="flex h-full flex-col">
         {project.coverImage && (
-          <div className="relative aspect-[16/10] overflow-hidden">
-            <Image
+          <div className="relative aspect-16/10 overflow-hidden">
+            <FallbackImage
               src={project.coverImage.url}
               alt={project.coverImage.alt}
               fill
+              fallbackText={initials(project.title)}
               placeholder={project.coverImage.blurDataURL ? "blur" : undefined}
               blurDataURL={project.coverImage.blurDataURL}
               sizes={
