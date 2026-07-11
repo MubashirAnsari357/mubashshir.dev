@@ -18,7 +18,7 @@ export async function VisitorCounter() {
   if (count === null) return null
 
   return (
-    <p className="font-mono text-xs text-muted-foreground/60">
+    <p className="font-mono text-xs text-muted-foreground">
       visitor № <CountUp value={count} duration={0.8} />
     </p>
   )

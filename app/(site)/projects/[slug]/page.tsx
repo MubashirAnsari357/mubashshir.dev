@@ -208,14 +208,14 @@ export default async function ProjectPage({
 
         <Reveal className="mt-10 grid grid-cols-2 gap-6 border-y border-border py-6 font-mono text-xs md:grid-cols-4">
           <div>
-            <p className="tracking-[0.16em] text-muted-foreground uppercase opacity-70">
+            <p className="tracking-[0.16em] text-muted-foreground uppercase">
               Status
             </p>
             <p className="mt-1 text-sm">{STATUS_LABEL[project.status]}</p>
           </div>
           {year && (
             <div>
-              <p className="tracking-[0.16em] text-muted-foreground uppercase opacity-70">
+              <p className="tracking-[0.16em] text-muted-foreground uppercase">
                 Year
               </p>
               <p className="mt-1 text-sm">{year}</p>
@@ -223,7 +223,7 @@ export default async function ProjectPage({
           )}
           {project.categories.length > 0 && (
             <div>
-              <p className="tracking-[0.16em] text-muted-foreground uppercase opacity-70">
+              <p className="tracking-[0.16em] text-muted-foreground uppercase">
                 Category
               </p>
               <p className="mt-1 text-sm">
@@ -233,7 +233,7 @@ export default async function ProjectPage({
           )}
           {project.technologies.length > 0 && (
             <div>
-              <p className="tracking-[0.16em] text-muted-foreground uppercase opacity-70">
+              <p className="tracking-[0.16em] text-muted-foreground uppercase">
                 Stack
               </p>
               <p className="mt-1 text-sm">

@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/layout/site-footer"
 import { MotionProvider } from "@/components/motion/motion-provider"
 import { JsonLd } from "@/components/seo/json-ld"
 import { Toaster } from "@/components/ui/sonner"
-import { CommandPalette } from "@/features/search/command-palette"
+import { LazyCommandPalette } from "@/features/search/lazy-command-palette"
 import { VisitorCounter } from "@/features/visitor-counter/visitor-counter"
 import { env } from "@/config/env"
 import { siteConfig } from "@/config/site"
@@ -69,7 +69,7 @@ export default async function SiteLayout({
         Skip to content
       </a>
       <SiteHeader items={navigation?.main ?? []} siteName={siteName} />
-      <CommandPalette
+      <LazyCommandPalette
         documents={searchDocuments}
         navItems={navigation?.main ?? []}
         email={profile?.email ?? ""}

@@ -6,9 +6,9 @@ import { Container } from "@/components/ds/container"
 import { CopyButton } from "@/components/ds/copy-button"
 import { SocialLinks } from "@/components/ds/social-links"
 import { Reveal } from "@/components/motion/reveal"
-import { TextReveal } from "@/components/motion/text-reveal"
 import { ContactForm } from "@/features/contact/contact-form"
 import { getProfile } from "@/lib/content/services/profile-service"
+import { TextReveal } from "@/components/motion/text-reveal"
 
 export const metadata: Metadata = {
   title: "Contact",

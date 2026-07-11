@@ -263,6 +263,7 @@
     }
 }
 
+
 @utility animate-orb-a {
     animation: orb-drift-a 24s ease-in-out infinite;
 }
@@ -283,7 +284,8 @@
     .animate-orb-a,
     .animate-orb-b,
     .animate-marquee,
-    .animate-pulse-dot {
+    .animate-pulse-dot,
+    .animate-bounce {
         animation: none !important;
     }
 }

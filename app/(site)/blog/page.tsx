@@ -4,12 +4,12 @@ import type { Metadata } from "next"
 import { Container } from "@/components/ds/container"
 import { PostListSkeleton } from "@/components/ds/skeletons"
 import { Reveal } from "@/components/motion/reveal"
-import { TextReveal } from "@/components/motion/text-reveal"
 import { BlogExplorer } from "@/features/blog/blog-explorer"
 import {
   listBlogCategories,
   listPosts,
 } from "@/lib/content/services/post-service"
+import { TextReveal } from "@/components/motion/text-reveal"
 
 export const metadata: Metadata = {
   title: "Blog",

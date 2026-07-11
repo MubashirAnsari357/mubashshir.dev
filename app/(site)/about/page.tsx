@@ -3,12 +3,12 @@ import { notFound } from "next/navigation"
 
 import { Container } from "@/components/ds/container"
 import { FallbackImage } from "@/components/ds/fallback-image"
-import { BlurReveal } from "@/components/motion/blur-reveal"
 import { Reveal } from "@/components/motion/reveal"
-import { TextReveal } from "@/components/motion/text-reveal"
 import { RichText } from "@/components/rich-text/rich-text"
 import { Credentials } from "@/features/credentials/credentials"
 import { getProfile } from "@/lib/content/services/profile-service"
+import { BlurReveal } from "@/components/motion/blur-reveal"
+import { TextReveal } from "@/components/motion/text-reveal"
 import { initials } from "@/lib/utils"
 
 export const metadata: Metadata = {
@@ -60,25 +60,19 @@ export default async function AboutPage() {
             )}
             <dl className="mt-6 space-y-4 font-mono text-xs text-muted-foreground">
               <div>
-                <dt className="tracking-[0.16em] uppercase opacity-70">
-                  Location
-                </dt>
+                <dt className="tracking-[0.16em] uppercase">Location</dt>
                 <dd className="mt-1 text-sm text-foreground">
                   {profile.location}
                 </dd>
               </div>
               <div>
-                <dt className="tracking-[0.16em] uppercase opacity-70">
-                  Focus
-                </dt>
+                <dt className="tracking-[0.16em] uppercase">Focus</dt>
                 <dd className="mt-1 text-sm text-foreground">
                   {profile.headline}
                 </dd>
               </div>
               <div>
-                <dt className="tracking-[0.16em] uppercase opacity-70">
-                  Status
-                </dt>
+                <dt className="tracking-[0.16em] uppercase">Status</dt>
                 <dd className="mt-1 text-sm text-foreground">
                   {profile.availability.label}
                 </dd>

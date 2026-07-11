@@ -47,15 +47,13 @@ export async function AboutPreview() {
           </p>
           <dl className="mt-6 grid max-w-md grid-cols-2 gap-4 font-mono text-xs text-muted-foreground">
             <div>
-              <dt className="tracking-[0.16em] uppercase opacity-70">
-                Location
-              </dt>
+              <dt className="tracking-[0.16em] uppercase">Location</dt>
               <dd className="mt-1 text-sm text-foreground">
                 {profile.location}
               </dd>
             </div>
             <div>
-              <dt className="tracking-[0.16em] uppercase opacity-70">Status</dt>
+              <dt className="tracking-[0.16em] uppercase">Status</dt>
               <dd className="mt-1 text-sm text-foreground">
                 {profile.availability.label}
               </dd>

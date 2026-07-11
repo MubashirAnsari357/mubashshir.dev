@@ -92,7 +92,7 @@ export async function Skills() {
           {technologies.map((tech) => (
             <span
               key={tech.id}
-              className="font-mono text-sm whitespace-nowrap text-muted-foreground/60"
+              className="font-mono text-sm whitespace-nowrap text-muted-foreground"
             >
               {tech.name}
             </span>
