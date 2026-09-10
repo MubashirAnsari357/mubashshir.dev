@@ -7,6 +7,7 @@
  * uploaded assets are cached in scripts/seed-data/.asset-manifest.json so
  * re-runs don't re-upload.
  */
+import { createHash } from "node:crypto"
 import { existsSync } from "node:fs"
 import { readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
@@ -52,21 +53,49 @@ async function saveManifest(manifest: Manifest) {
   await writeFile(MANIFEST_PATH, JSON.stringify(manifest, null, 2))
 }
 
-async function uploadImages(manifest: Manifest) {
+/** The placeholder host drops connections often enough to stall a full run. */
+async function fetchWithRetry(url: string, attempts = 5): Promise<Buffer> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url)
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+      return Buffer.from(await res.arrayBuffer())
+    } catch (err) {
+      if (attempt >= attempts) throw new Error(`Failed to fetch ${url}: ${err}`)
+      process.stdout.write(`retry ${attempt} … `)
+      await new Promise((resolve) => setTimeout(resolve, attempt * 1000))
+    }
+  }
+}
+
+/** Uploads every spec once and returns spec key → asset id for the content. */
+async function uploadImages(manifest: Manifest): Promise<Manifest> {
+  const assets: Manifest = {}
   for (const spec of IMAGE_SPECS) {
-    if (manifest[spec.key]) continue
-    const url = imageUrl(spec)
+    // Local artwork is keyed by content hash, so replacing the file
+    // re-uploads it; placeholders are keyed by name and fetched once.
+    const buffer = spec.file
+      ? await readFile(path.join(import.meta.dirname, "seed-data", spec.file))
+      : null
+    const key = buffer
+      ? `${spec.key}:${createHash("sha256").update(buffer).digest("hex").slice(0, 12)}`
+      : spec.key
+    if (manifest[key]) {
+      assets[spec.key] = manifest[key]
+      continue
+    }
     process.stdout.write(`  image ${spec.key} … `)
-    const res = await fetch(url)
-    if (!res.ok) throw new Error(`Failed to fetch ${url}: ${res.status}`)
-    const buffer = Buffer.from(await res.arrayBuffer())
-    const asset = await client.assets.upload("image", buffer, {
-      filename: `seed-${spec.key}.jpg`,
-    })
-    manifest[spec.key] = asset._id
+    const asset = await client.assets.upload(
+      "image",
+      buffer ?? (await fetchWithRetry(imageUrl(spec))),
+      { filename: `seed-${spec.key}${spec.file ? ".png" : ".jpg"}` }
+    )
+    manifest[key] = asset._id
+    assets[spec.key] = asset._id
     await saveManifest(manifest)
     console.log("uploaded")
   }
+  return assets
 }
 
 async function generateResumePdf(): Promise<Uint8Array> {
@@ -82,7 +111,7 @@ async function generateResumePdf(): Promise<Uint8Array> {
     font: bold,
     color: rgb(0.09, 0.09, 0.11),
   })
-  page.drawText("Full-stack engineer — Mumbai, India", {
+  page.drawText("Full-stack engineer — Ahmedabad, India", {
     x: 56,
     y: 742,
     size: 13,
@@ -112,17 +141,21 @@ const REAL_RESUME_PATH = path.join(
 /**
  * Prefers a real PDF dropped at scripts/seed-data/resume.pdf (gitignored);
  * falls back to a generated placeholder. Returns the asset id to reference.
+ * The manifest key carries a content hash, so replacing the PDF re-uploads it
+ * on the next run instead of serving the cached old one.
  */
 async function uploadResume(manifest: Manifest): Promise<string> {
   if (existsSync(REAL_RESUME_PATH)) {
-    if (manifest["resume-pdf-real"]) return manifest["resume-pdf-real"]
-    process.stdout.write("  resume.pdf (real) … ")
     const bytes = await readFile(REAL_RESUME_PATH)
+    const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12)
+    const key = `resume-pdf-real:${hash}`
+    if (manifest[key]) return manifest[key]
+    process.stdout.write("  resume.pdf (real) … ")
     const asset = await client.assets.upload("file", bytes, {
       filename: "mubashshir-ansari-resume.pdf",
       contentType: "application/pdf",
     })
-    manifest["resume-pdf-real"] = asset._id
+    manifest[key] = asset._id
     await saveManifest(manifest)
     console.log("uploaded")
     return asset._id
@@ -141,16 +174,60 @@ async function uploadResume(manifest: Manifest): Promise<string> {
   return asset._id
 }
 
+/**
+ * Assets the seed uploaded in earlier revisions — renamed keys, the dropped
+ * project covers, superseded résumés — linger in the media library once
+ * nothing references them. Deletes those; anything else orphaned is reported
+ * but left alone, since the seed didn't put it there.
+ */
+async function pruneOrphanedAssets(manifest: Manifest) {
+  const orphans = await client.fetch<
+    Array<{ _id: string; originalFilename?: string }>
+  >(
+    `*[_type in ["sanity.imageAsset", "sanity.fileAsset"] && count(*[references(^._id)]) == 0]{_id, originalFilename}`
+  )
+  const seeded = (name?: string) =>
+    Boolean(
+      name &&
+      (name.startsWith("seed-") || name === "mubashshir-ansari-resume.pdf")
+    )
+  const mine = orphans.filter((asset) => seeded(asset.originalFilename))
+  const others = orphans.filter((asset) => !seeded(asset.originalFilename))
+
+  if (mine.length === 0) console.log("No orphaned seed assets.")
+  for (const asset of mine) {
+    process.stdout.write(`  delete ${asset.originalFilename} … `)
+    await client.delete(asset._id)
+    console.log("removed")
+  }
+
+  // Drop manifest entries for deleted assets, or the next run would hand
+  // the content a dead asset id.
+  const gone = new Set(mine.map((asset) => asset._id))
+  for (const [key, id] of Object.entries(manifest)) {
+    if (gone.has(id)) delete manifest[key]
+  }
+  await saveManifest(manifest)
+
+  if (others.length > 0) {
+    console.log(
+      `Left ${others.length} unreferenced asset(s) the seed didn't upload: ${others
+        .map((asset) => asset.originalFilename ?? asset._id)
+        .join(", ")}`
+    )
+  }
+}
+
 async function main() {
   console.log(`Seeding ${projectId}/${dataset}`)
 
   const manifest = await loadManifest()
 
   console.log("Uploading assets:")
-  await uploadImages(manifest)
+  const assets = await uploadImages(manifest)
   const resumeAssetId = await uploadResume(manifest)
 
-  const docs = buildDocuments(manifest, resumeAssetId)
+  const docs = buildDocuments(assets, resumeAssetId)
   console.log(
     `Writing ${docs.length} documents, removing ${REMOVED_IDS.length} obsolete…`
   )
@@ -163,6 +240,9 @@ async function main() {
     )
   )
   await tx.commit()
+
+  console.log("Pruning orphaned assets:")
+  await pruneOrphanedAssets(manifest)
 
   const byType = docs.reduce<Record<string, number>>((acc, doc) => {
     const type = (doc as { _type: string })._type

@@ -39,7 +39,8 @@ export const project = defineType({
       title: "Cover image",
       type: "customImage",
       group: "content",
-      validation: (rule) => rule.required(),
+      description:
+        "Optional. Without one, cards and the case-study page render text-first — no empty image slot.",
     }),
     defineField({
       name: "gallery",

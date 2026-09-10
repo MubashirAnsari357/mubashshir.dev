@@ -36,6 +36,7 @@ import type {
 
 import { JsonLd } from "@/components/seo/json-ld"
 import { env } from "@/config/env"
+import { PROJECT_STATUS_LABEL } from "@/features/projects/project-card"
 import {
   getProject,
   listProjects,
@@ -65,12 +66,6 @@ export async function generateMetadata({
     },
   }
 }
-
-const STATUS_LABEL = {
-  live: "Live",
-  "in-progress": "In progress",
-  archived: "Archived",
-} as const
 
 function formatYear(iso?: string) {
   return iso ? new Date(iso).getFullYear() : null
@@ -211,7 +206,9 @@ export default async function ProjectPage({
             <p className="tracking-[0.16em] text-muted-foreground uppercase">
               Status
             </p>
-            <p className="mt-1 text-sm">{STATUS_LABEL[project.status]}</p>
+            <p className="mt-1 text-sm">
+              {PROJECT_STATUS_LABEL[project.status]}
+            </p>
           </div>
           {year && (
             <div>

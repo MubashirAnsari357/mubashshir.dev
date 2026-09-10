@@ -4,7 +4,7 @@ import { AboutPreview } from "@/features/about/about-preview"
 import { LatestPosts } from "@/features/blog/latest-posts"
 import { ContactCta } from "@/features/contact/contact-cta"
 import { ExperienceTimeline } from "@/features/experience/experience-timeline"
-import { GithubSection } from "@/features/github/github-section"
+// import { GithubSection } from "@/features/github/github-section"
 import { Hero } from "@/features/hero/hero"
 import { FeaturedProjects } from "@/features/projects/featured-projects"
 import { Skills } from "@/features/skills/skills"
@@ -22,7 +22,8 @@ export default async function HomePage() {
       <ExperienceTimeline />
       <Skills />
       <AboutPreview />
-      <GithubSection />
+      {/* GitHub commits + contribution graph — hidden for now */}
+      {/* <GithubSection /> */}
       <Testimonials />
       <LatestPosts />
       <ContactCta />

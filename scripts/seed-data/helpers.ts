@@ -67,6 +67,11 @@ export interface ImageSpec {
   key: string
   width: number
   height: number
+  /**
+   * Path under scripts/seed-data for real artwork (company logos). Without
+   * one the seed uploads a picsum placeholder at the given dimensions.
+   */
+  file?: string
 }
 
 export const imageUrl = ({ key, width, height }: ImageSpec) =>
